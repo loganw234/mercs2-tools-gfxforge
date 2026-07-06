@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gfxforge"
+version = "0.1.0"
+description = "Author Scaleform GFx 2.x (.gfx) movies in pure Python — shapes, text and AVM1 behaviour, no Adobe tools or external compilers."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Improper Aperture" }]
+keywords = ["scaleform", "gfx", "swf", "flash", "avm1", "mercenaries2", "modding"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = []                       # stdlib only, on purpose
+
+[project.scripts]
+gfxforge-gui = "gfxforge.gui:main"
+
+[tool.setuptools]
+packages = ["gfxforge"]
