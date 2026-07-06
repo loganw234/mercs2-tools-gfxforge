@@ -92,7 +92,7 @@ def verify_gfx(data, require=None):
             break
 
     if first != 1000:
-        raise VerifyError("ExporterInfo (1000) is not the first tag (got %d)" % first)
+        raise VerifyError("ExporterInfo (1000) is not the first tag (got %r)" % (first,))
     if not ended:
         raise VerifyError("no End tag — stream truncated")
 
