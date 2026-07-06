@@ -72,8 +72,9 @@ class Movie:
         return self
 
     def menu(self, x, y, options, width=170, row_h=22, gap=2, event="menuClick",
-             fill=(40, 44, 52), hover=(66, 72, 84), highlight=(90, 140, 220, 90),
-             text_color=(235, 238, 242), text_size=13, highlight_name="sel"):
+             fill=(40, 44, 52), hover=(66, 72, 84), highlight=(120, 190, 255),
+             text_color=(235, 238, 242), text_size=13, highlight_name="sel",
+             highlight_width=6):
         """A vertical list of buttons with a built-in movable selection highlight.
 
         Emits: a highlight bar (a named MovieClip the host can move) behind N
@@ -87,11 +88,12 @@ class Movie:
         """
         self._needs_font = True
         step = row_h + gap
-        # highlight first (a named clip), so it sits behind the labels
-        self.clip(highlight_name, x, y, width, row_h, fill=highlight)
         for i, label in enumerate(options):
             self.button(x, y + i * step, width, row_h, event, arg=i, fill=fill, hover=hover,
                         label=label, label_color=text_color, label_size=text_size)
+        # selection marker LAST so it paints on TOP of the opaque buttons: an
+        # opaque left-accent bar the host moves down via SetSelected (below).
+        self.clip(highlight_name, x, y, highlight_width, row_h, fill=highlight)
         # SetSelected(i): _root.<name>._y = y + i*step   (pixels)
         value = avm1.push(int(y)) + avm1.var("i") + avm1.push(int(step)) + avm1.MULTIPLY + avm1.ADD2
         target = avm1.get_member(avm1.root(), highlight_name)

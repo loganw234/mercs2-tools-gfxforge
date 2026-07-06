@@ -14,7 +14,8 @@ Then inject the .gfx as a movie asset with your WAD tool. For live/dynamic text
 and host callbacks, see gfxforge.avm1.
 """
 from .movie import Movie
-from . import swf, avm1, compiler, _bitio
+from . import swf, avm1, compiler, verify, _bitio
+from .verify import verify_gfx, verify_movie, VerifyError
 
 __version__ = "0.1.0"
-__all__ = ["Movie", "swf", "avm1", "compiler"]
+__all__ = ["Movie", "swf", "avm1", "compiler", "verify", "verify_gfx", "verify_movie"]
