@@ -66,7 +66,27 @@ m.save("hp.gfx")
 Host side (Mercs2 Lua): `widget:CallActionScriptCallback("SetHealth", {"92%"})`
 updates the field; `widget:SetFlashEventHandler("echo", cb)` catches the event.
 
-See `examples/operator_panel.py` for the full panel.
+### Compile AS2 instead of hand-assembling
+
+For real logic, write an AS2 subset and let `compiler` lower it to AVM1 (with
+proper precedence and backpatched `if`/`while` jumps):
+
+```python
+from gfxforge import Movie, compiler
+m = Movie(200, 60, name="hp")
+m.text(4, 4, "--", size=16, color=(255, 196, 72), var="hp_val")
+m.script(compiler.compile_source('''
+    function SetHealth(n) {
+        _root.hp_val = n;
+        if (n < 25) { fscommand("warn", n); }
+    }
+'''))
+```
+
+Supported: literals, variables, `obj.member` / `obj[key]`, `+ - * / %`,
+comparisons, `&& ||`, `! -`, calls, `if/else`, `while`, `function`, `return`.
+See `examples/operator_panel.py` (hand-assembled) and `examples/scripted_menu.py`
+(compiled) for full programs.
 
 ## Buttons & selectable menus
 
@@ -100,7 +120,7 @@ info = m.menu(20, 20, ["New Game", "Options", "Quit"])
 | `gfxforge._bitio` | SWF bitfields, rects, matrices (twips) |
 | `gfxforge.swf` | GFX/SWF tag encoders + container (shapes, text, buttons, sprites) |
 | `gfxforge.avm1` | AVM1 bytecode assembler + `Script` builder |
-| `gfxforge.compiler` | AS2-subset → AVM1 (boundary: backpatching `Assembler` done, language layer TODO) |
+| `gfxforge.compiler` | AS2-subset → AVM1 (expressions, `if`/`while`, functions, calls, `fscommand`) |
 | `gfxforge.movie` | `Movie` — the ergonomic authoring API |
 | `gfxforge.gui` | tkinter layout editor |
 
