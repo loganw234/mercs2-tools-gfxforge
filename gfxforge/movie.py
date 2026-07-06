@@ -64,6 +64,13 @@ class Movie:
                             "label_color": _rgba(label_color), "label_size": label_size})
         return self
 
+    def clip(self, name, x, y, w, h, fill=(255, 255, 255)):
+        """A named MovieClip wrapping a filled rect — script-addressable, so AVM1
+        or the host can move/scale/hide it (a bar via `_xscale`, a cursor via
+        `_y`, etc.). Only MovieClips (not raw shapes) can be named and scripted."""
+        self._items.append({"kind": "clip", "name": name, "x": x, "y": y, "w": w, "h": h, "color": _rgba(fill)})
+        return self
+
     def menu(self, x, y, options, width=170, row_h=22, gap=2, event="menuClick",
              fill=(40, 44, 52), hover=(66, 72, 84), highlight=(90, 140, 220, 90),
              text_color=(235, 238, 242), text_size=13, highlight_name="sel"):
@@ -80,9 +87,8 @@ class Movie:
         """
         self._needs_font = True
         step = row_h + gap
-        # highlight first, so it sits behind the labels
-        self._items.append({"kind": "highlight", "x": x, "y": y, "w": width, "h": row_h,
-                            "color": _rgba(highlight), "name": highlight_name})
+        # highlight first (a named clip), so it sits behind the labels
+        self.clip(highlight_name, x, y, width, row_h, fill=highlight)
         for i, label in enumerate(options):
             self.button(x, y + i * step, width, row_h, event, arg=i, fill=fill, hover=hover,
                         label=label, label_color=text_color, label_size=text_size)
@@ -166,7 +172,7 @@ class Movie:
                                             it["label_size"], it["label"], it["label_color"], "")
                 places += swf.place_object(lb, self._next_depth())
 
-        elif kind == "highlight":
+        elif kind == "clip":
             hl = self._next_cid()
             tags += swf.define_shape3(hl, 0, 0, it["w"], it["h"], it["color"])
             sprite = self._next_cid()
